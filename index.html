@@ -1,0 +1,464 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>한국시 감정 지도</title><style>
+:root{--bg:#f3f5f9;--paper:#fff;--ink:#202b3c;--muted:#6b7890;--line:#dfe5ee;--navy:#1d2942;--blue:#587db8;--gold:#c59b45;--shadow:0 8px 24px rgba(31,48,77,.06)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 Inter,"Noto Sans KR",system-ui,-apple-system,sans-serif}
+header{background:var(--navy);color:#fff;padding:25px max(20px,calc((100vw - 1440px)/2));border-bottom:4px solid #d1b06a}header h1{font-family:"Noto Serif KR",Georgia,serif;font-size:clamp(26px,3vw,36px);letter-spacing:-.04em;margin:0}header p{margin:5px 0 0;color:#dbe3f0;font-size:14px}
+main{max-width:1480px;margin:22px auto;padding:0 20px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:start}.side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:transparent;border:0;padding:0;box-shadow:none}.side-inner{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow)}
+.panel,.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0;box-shadow:var(--shadow)}.body{display:grid;gap:18px;min-width:0}.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}h2{margin:0 0 12px;font-size:20px;letter-spacing:-.025em;color:var(--navy)}h3{margin:17px 0 8px;font-size:15px;color:#42516a}p{margin:8px 0}.muted{color:var(--muted);font-size:13px}.intro{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 4px;color:var(--muted);font-size:13px}.intro strong{font-family:"Noto Serif KR",Georgia,serif;font-size:24px;color:var(--navy)}
+.menu{display:grid;gap:6px;margin-bottom:18px}.menu a{padding:9px 11px;border-radius:9px;background:#f3f6fa;color:#31415c;text-decoration:none;font-size:13px;border:1px solid #e7ecf3}.menu a:hover{background:#eaf0f8;border-color:#cad7e8}.side section{border-top:1px solid var(--line);margin-top:16px;padding-top:13px}.list{display:grid;gap:7px}.pick{width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid #dce3ed;border-radius:10px;padding:9px 11px;cursor:pointer;line-height:1.35;transition:background .15s,border-color .15s,transform .15s}.pick:hover{background:#f5f8fc;border-color:#aabbd6}.pick.active{background:#eaf0fa;border-color:#8ea9d1;box-shadow:inset 4px 0 #6f91c7}.pick small{display:block;color:var(--muted);margin-top:3px}.pick.active small{color:#5c7194}
+#meta{color:var(--muted);font-size:13px}#title{font-family:"Noto Serif KR",Georgia,serif;font-size:29px;line-height:1.3;margin:8px 0 15px;color:var(--navy)}.poem{white-space:pre-wrap;overflow-wrap:anywhere;font-family:"Noto Serif KR",Georgia,serif;font-size:17px;line-height:2.05;color:#29364b}.poem mark{padding:0 .12em;border-radius:4px;font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone}.poem mark[data-e="0"]{background:#dce8fb;color:#315b99}.poem mark[data-e="1"]{background:#e9e2fb;color:#65519d}.poem mark[data-e="2"]{background:#f8e9c9;color:#855f19}.poem mark[data-e="3"]{background:#f7dfdc;color:#9a4b42}.poem mark[data-e="4"]{background:#e6eaf0;color:#59677c}.poem mark[data-e="5"]{background:#dcefe7;color:#2d7257}.poem mark[data-e="6"]{background:#f7e0e9;color:#9a4b6c}.poem mark[data-e="7"]{background:#e7efd8;color:#55752d}.poem-key{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0 0}.poem-key span{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid #dce3ec;background:#f8fafc;color:#4a5870}
+#dominant{display:inline-flex;padding:7px 11px;border-radius:9px;background:#edf2fa;border:1px solid #d9e3f2;color:#304e7a;font-weight:700;margin-bottom:8px}.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 42px;gap:9px;align-items:center;margin:10px 0;font-size:13px}.track{height:11px;background:#edf1f6;border-radius:999px;overflow:hidden}.fill{height:100%;border-radius:999px}.rowline{padding:11px 0;border-bottom:1px solid #edf0f5;color:#344158}.tag{display:inline-block;padding:2px 7px;border-radius:999px;margin:4px 4px 0 0;font-size:11px;border:1px solid #e1e6ee}.note{background:#fff8e7;color:#6b582d;border:1px solid #f0e1b9;padding:12px 14px;border-radius:12px;font-size:13px}
+.viz{width:100%;display:block;overflow:visible}.viz text{font-family:inherit;fill:#53627a;font-size:12px}.viz .sub{fill:#7b8799;font-size:11px}.flow-wrap{overflow:auto;background:#f8fafd;border:1px solid #e5eaf2;border-radius:12px;padding:10px}.flow-svg{min-width:930px}.map-svg{max-height:390px}.map-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}.map-key button{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:2px 7px;text-align:left;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}.map-key button.selected{background:#edf3fc;border-color:#91a9cf;box-shadow:inset 3px 0 #6f91c7}.map-key button>span:nth-child(2){overflow-wrap:anywhere}.map-key small{grid-column:2;color:var(--muted);font-size:10px}.map-num{grid-row:span 2;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;color:#fff;font-size:10px;font-weight:700}.map-key button:hover{border-color:#aabbd6;background:#f5f8fc}.flow-node{fill:#fff;stroke:#d9e2ef;stroke-width:1.2}.flow-label{font-size:13px!important;font-weight:700;fill:#34445e!important}.flow-small{font-size:11px!important;fill:#65748b!important}.recs{display:grid;gap:8px}.recs button{display:flex;justify-content:space-between;gap:12px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}.recs button:hover{background:#f1f5fb;border-color:#b8c8df}.emotion-image{min-height:130px;border-radius:13px;border:1px solid #e0e6ee;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:#fff;font-family:"Noto Serif KR",Georgia,serif;font-size:22px;font-weight:700}.emotion-image small{display:block;font:12px/1.5 system-ui,sans-serif;margin-top:7px;opacity:.9}
+.heat{overflow:auto}.heat table{border-collapse:separate;border-spacing:3px;width:100%;min-width:740px;font-size:11px}.heat th,.heat td{padding:7px 6px;text-align:center;border-radius:5px;white-space:nowrap}.heat th{background:#edf1f7;color:#46556d;font-weight:600}.heat th:first-child{text-align:left;position:sticky;left:0}.heat td{cursor:pointer;border:1px solid rgba(255,255,255,.8)}.heat td:hover{outline:2px solid #5e7fb4;outline-offset:-2px}.weight-row{display:grid;grid-template-columns:78px minmax(0,1fr) 28px;gap:7px;align-items:center;font-size:12px;margin:8px 0}.weight-row input{width:100%;accent-color:var(--blue)}textarea{width:100%;resize:vertical;border:1px solid #d8e1ec;border-radius:10px;padding:10px;font:inherit;color:var(--ink);background:#fff}.primary{margin-top:8px;width:100%;padding:10px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer}.primary:hover{background:#2c4167}#legend p{margin:9px 0;font-size:12px}footer{max-width:1480px;margin:0 auto;padding:0 20px 28px;color:var(--muted);font-size:12px}
+@media(max-width:1020px){main{grid-template-columns:230px minmax(0,1fr);gap:14px;padding:0 14px}.twocol{gap:14px}.panel,.card{padding:16px}}
+@media(max-width:760px){.map-key{grid-template-columns:1fr}.flow-svg{min-width:930px}header{padding:20px 16px}main{grid-template-columns:1fr;margin:14px auto;padding:0 12px}.side{position:static;max-height:none}.side-inner{padding:13px}.list{display:flex;overflow-x:auto;padding:2px 1px 7px}.pick{min-width:155px;max-width:210px;flex:0 0 auto}.twocol{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}.intro strong{font-size:21px}#title{font-size:25px}.poem{font-size:16px;line-height:1.95}.body{gap:13px}.panel,.card{border-radius:13px;padding:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+
+
+.metric-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}.metric{padding:12px;border-radius:11px;background:#f1f5fb;border:1px solid #e0e8f3}.metric b{display:block;font-size:22px;color:#2b4d7b;line-height:1.25}.metric span{font-size:12px;color:#66758b}.word-stats{margin-top:12px}.word-table-wrap{overflow:auto;max-height:260px}.word-table{width:100%;border-collapse:collapse;font-size:13px}.word-table th,.word-table td{padding:8px 10px;text-align:left;border-bottom:1px solid #e9edf3}.word-table th{background:#f5f7fb;color:#53627a;font-size:12px;position:sticky;top:0}.word-table td:last-child,.word-table th:last-child{text-align:right}.map-svg{max-height:none;min-height:330px}.map-key button{font-size:13px;grid-template-columns:32px minmax(0,1fr);padding:9px 10px}.map-key small{font-size:11px}.map-num{width:29px;height:29px;font-size:13px}
+@media(max-width:600px){.metric-row{grid-template-columns:1fr 1fr}.map-svg{min-height:300px}}
+
+/* Refined meaning-flow diagram and recommendation cards */
+.meaning-flow{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr);align-items:stretch;gap:8px;padding:18px;background:linear-gradient(135deg,#f8fafd,#f2f5fa);border:1px solid #e3e9f2;border-radius:16px}
+.meaning-stage{min-width:0;background:#fff;border:1px solid #e0e6ef;border-radius:14px;padding:17px 16px;box-shadow:0 5px 16px rgba(36,52,78,.045)}
+.meaning-stage-head{display:flex;align-items:center;gap:9px;margin-bottom:14px;color:#7b8799;font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+.meaning-stage-num{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#eaf0f8;color:#496b9f;font-size:12px;letter-spacing:0}
+.meaning-stage h3{margin:0 0 12px;font-size:17px;color:#263750}
+.meaning-words{display:flex;flex-wrap:wrap;gap:7px}
+.meaning-word{display:inline-flex;align-items:center;padding:6px 10px;border:1px solid #dce5f1;border-radius:8px;background:#f7f9fc;color:#465d7e;font-size:13px;line-height:1.35}
+.meaning-emotion{margin:11px 0 0}.meaning-emotion-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:650;color:#34445e}.meaning-emotion-track{height:6px;margin-top:6px;background:#edf1f6;border-radius:99px;overflow:hidden}.meaning-emotion-fill{height:100%;border-radius:99px}
+.meaning-theme{font-family:"Noto Serif KR",Georgia,serif;font-size:19px;line-height:1.75;font-weight:700;color:#263750;overflow-wrap:anywhere}.meaning-note{margin-top:12px;padding-top:11px;border-top:1px solid #edf0f5;color:#7b8799;font-size:12px;line-height:1.6}
+.meaning-connector{display:grid;place-items:center;color:#91a1b8;font-size:25px;font-weight:300}
+.insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.insight-item{padding:15px 16px;border:1px solid #e2e8f0;border-radius:13px;background:#fff}.insight-label{font-size:12px;color:#77849a}.insight-value{margin-top:5px;font-size:19px;font-weight:750;color:#2b3e5b;overflow-wrap:anywhere}.insight-detail{margin-top:3px;font-size:12px;color:#7b8799}
+.recs button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;padding:13px 14px;border-radius:12px;background:linear-gradient(110deg,#fff,#f9fbfe);text-align:left}.rec-title{font-weight:750;color:#2d3e58}.rec-author{display:block;font-size:12px;color:#8792a3;font-weight:400;margin-top:2px}.rec-score{font-size:12px;font-weight:750;color:#496b9f;background:#edf3fb;border-radius:99px;padding:5px 9px;white-space:nowrap}.rec-reason{grid-column:1/-1;font-size:12px;color:#65758d;line-height:1.5}
+@media(max-width:900px){.meaning-flow{grid-template-columns:1fr;gap:8px}.meaning-connector{height:22px;transform:rotate(90deg)}.meaning-stage{padding:15px}.meaning-theme{font-size:17px}}
+@media(max-width:600px){.insight-grid{grid-template-columns:1fr}.meaning-flow{padding:10px}.meaning-stage{padding:13px}}
+
+
+/* Poem comparison + transparent analysis coverage */
+.compare-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 16px}
+.compare-toolbar label{font-size:13px;font-weight:650;color:#42516a}
+.compare-toolbar select{min-width:220px;max-width:100%;padding:9px 12px;border:1px solid #d7e0ec;border-radius:10px;background:#fff;color:#263750;font:inherit}
+.compare-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#5d6d84;margin:0 0 8px}
+.compare-legend span{display:inline-flex;align-items:center;gap:6px}
+.compare-legend i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.compare-chart{display:grid;gap:10px}
+.compare-row{display:grid;grid-template-columns:90px minmax(0,1fr) 74px;align-items:center;gap:10px;font-size:12px}
+.compare-label{font-weight:650;color:#42516a}
+.compare-bars{display:grid;gap:4px}
+.compare-track{height:9px;background:#eef2f7;border-radius:99px;overflow:hidden}
+.compare-fill{height:100%;border-radius:99px}
+.compare-values{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;color:#69778b;font-size:11px}
+.compare-insight{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}
+.compare-insight>div{padding:12px;border:1px solid #e3e9f1;border-radius:11px;background:#f8fafd}
+.compare-insight b{display:block;font-size:12px;color:#52627a;margin-bottom:4px}
+.compare-insight span{font-size:13px;color:#283850;overflow-wrap:anywhere}
+.compare-empty{padding:16px;border-radius:10px;background:#f8fafd;color:#718097;font-size:13px}
+.coverage-note{margin-top:10px;padding:12px 14px;border:1px solid #e3e9f1;border-radius:11px;background:#f8fafd;color:#5e6d82;font-size:12px}
+.coverage-note strong{color:#344a6c}
+@media(max-width:600px){.compare-row{grid-template-columns:72px minmax(0,1fr) 66px;gap:7px}.compare-insight{grid-template-columns:1fr}.compare-toolbar select{width:100%}}
+
+
+/* Literary reading panel in the emotion card */
+.literary-reading{margin-top:18px;padding-top:14px;border-top:1px solid #e5eaf1;display:grid;gap:0;min-width:0}
+.literary-reading h3{margin:0 0 10px;font-size:20px;line-height:1.4;color:var(--navy);letter-spacing:-.025em}
+.literary-reading h4{margin:0 0 5px;font-size:13px;color:#52627a;font-weight:700}
+.literary-reading p{margin:0;font-size:13px;line-height:1.75;color:#34445c}
+.literary-reading .lit-item{padding:12px 0;background:transparent;border:0;border-bottom:1px solid #e5eaf1;border-radius:0}
+.literary-reading .lit-item:last-of-type{border-bottom:0}
+.literary-reading .lit-words{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.literary-reading .lit-words span{font-size:12px;padding:3px 8px;border-radius:99px;background:#eaf0fb;color:#435f91}
+.literary-reading .lit-caveat{font-size:11px;color:#7a8799;margin-top:9px;padding-top:9px;border-top:1px solid #e5eaf1}
+
+
+#literaryBottom{padding:20px 24px}#literaryBottom .literary-reading{margin:0;padding:0;border-top:0}#literaryBottom .literary-reading>h3{margin:0 0 8px}#literaryBottom .literary-reading .lit-item{padding:12px 0}#literaryBottom .literary-reading .lit-caveat{margin-top:6px}@media(max-width:760px){#literaryBottom{padding:15px}}
+
+.analysis-shell{padding:0!important;overflow:hidden}
+.analysis-top{gap:0!important;align-items:stretch}
+.analysis-top>#poemPanel,.analysis-top>#emotionPanel{min-width:0;padding:22px 24px}
+.analysis-top>#poemPanel{border-right:1px solid var(--line)}
+#literaryBottom{display:block;padding:20px 24px;border-top:1px solid var(--line);min-width:0}
+#literaryBottom .literary-reading{margin:0;padding:0;border-top:0}
+#literaryBottom .literary-reading>h3{margin:0 0 8px}
+#literaryBottom .literary-reading .lit-item{padding:12px 0}
+#literaryBottom .literary-reading .lit-caveat{margin-top:6px}
+#emotionPanel .literary-reading{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#emotionPanel .literary-reading .lit-item{padding:11px 0}
+@media(max-width:760px){
+ .analysis-top{grid-template-columns:1fr!important}
+ .analysis-top>#poemPanel{border-right:0;border-bottom:1px solid var(--line)}
+ .analysis-top>#poemPanel,.analysis-top>#emotionPanel{padding:16px}
+ #literaryBottom{padding:16px}
+}
+
+/* Premium editorial redesign: ink canvas, warm paper, vivid emotion accents */
+:root{
+ --bg:#101518;--paper:#1b2327;--ink:#f0eee7;--muted:#aab3b5;--line:#354147;
+ --navy:#f2eee4;--blue:#7196e6;--gold:#d6b36b;--shadow:0 18px 48px rgba(0,0,0,.24)
+}
+html{background:#101518}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(91,116,145,.13),transparent 34%),linear-gradient(135deg,#101518 0%,#151d21 48%,#101518 100%);color:var(--ink)}
+header{position:relative;overflow:hidden;background:linear-gradient(112deg,#1d292e 0%,#151d21 62%,#24252a 100%);border-bottom:1px solid #5a5548;padding-top:30px;padding-bottom:28px}
+header:after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:linear-gradient(90deg,#d6b36b,#b85d83,#648bd9,#8e7ac6);opacity:.95}
+header h1{color:#f5f0e5;text-shadow:0 2px 18px rgba(0,0,0,.2)}
+header p{color:#b5c0c1}
+main{margin-top:26px}
+.side-inner,.card{background:linear-gradient(145deg,rgba(31,41,46,.98),rgba(25,33,37,.98));border-color:#354147;box-shadow:var(--shadow)}
+.side-inner{border-radius:18px}
+.card{border-radius:20px}
+.analysis-shell{border:1px solid #455158;box-shadow:0 22px 60px rgba(0,0,0,.3);background:linear-gradient(145deg,#202a2f,#1a2226)}
+.analysis-top>#poemPanel,.analysis-top>#emotionPanel{padding:28px 30px}
+.analysis-top>#poemPanel{border-color:#3b484e}
+#literaryBottom{border-color:#3b484e;padding:24px 30px}
+h2{color:#f1eadd;letter-spacing:-.035em}
+h3{color:#d5c59e}
+h4{color:#c5d0d0}
+p{color:#d7dfe0}
+.muted{color:#9eabad}
+#meta{color:#d0b878!important;letter-spacing:.025em}
+#title{color:#fff4df;text-shadow:0 4px 22px rgba(0,0,0,.18)}
+.poem{color:#e6e6df}
+.poem mark,.poem .hit{filter:saturate(1.12);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset}
+.poem-key span{border:1px solid rgba(255,255,255,.15)!important;color:#e5e8e5!important;background:rgba(255,255,255,.055)!important}
+#source a{color:#d8b66e}
+#dominant{background:linear-gradient(115deg,rgba(214,179,107,.18),rgba(113,150,230,.1));border:1px solid rgba(214,179,107,.35);color:#f0d9a3}
+#bars .bar-track,.compare-track{background:#303b40}
+#bars .bar-label,#bars .bar-value{color:#d4dcdd}
+.literary-reading h3{font-size:20px;line-height:1.4;color:#f1eadd;letter-spacing:-.025em}
+.literary-reading h4{color:#d7b96f}
+.literary-reading p{color:#d0d9da}
+.literary-reading .lit-item{border-color:#3b484e}
+.literary-reading .lit-caveat{color:#89999d;border-color:#3b484e}
+#interp{color:#e0e5e2}
+#theme{color:#d2b66f}
+.intro{color:#aebabb}
+.intro strong{color:#f1eadd}
+.side h2,.side h3{color:#e5d7b6}
+.menu a,.pick{background:#202a2f;border-color:#36434a;color:#cbd4d5}
+.menu a:hover,.pick:hover{background:#2b373d;border-color:#65757c}
+.pick.active{background:linear-gradient(110deg,rgba(214,179,107,.2),rgba(113,150,230,.13));border-color:#b99c60;color:#fff0cb;box-shadow:inset 3px 0 #d6b36b}
+.pick small{color:#a2b0b2}
+input,textarea,select,button{color:var(--ink)}
+textarea,input,select{background:#121a1e!important;border-color:#3b494f!important}
+button{border-color:#45545b}
+.primary{background:#d6b36b!important;color:#1a2022!important;border-color:#d6b36b!important}
+.compare-toolbar select{background:#121a1e;color:#e5e9e8}
+.compare-insight>div,.coverage-note,.compare-empty{background:#202a2f;border-color:#3b484e;color:#bdc7c8}
+.compare-insight b,.coverage-note strong{color:#e0c783}
+.compare-values,.compare-label{color:#c8d2d3}
+.compare-legend{color:#c5d0d0}
+.metric,.word-stat,.insight-card{background:#202a2f;border-color:#3b484e;color:#d2dada}
+footer{background:#121a1e;color:#8f9da0;border-top:1px solid #303b40}
+.note{background:#202a2f;border-color:#46545a;color:#d3dddd}
+a{color:#d6b36b}
+svg text{fill:#d7dfdf}
+.flow-wrap,.map-wrap,.heat-wrap{background:transparent}
+@media(max-width:760px){
+ .analysis-top>#poemPanel,.analysis-top>#emotionPanel{padding:20px}
+ #literaryBottom{padding:20px}
+ header{padding-left:18px;padding-right:18px}
+}
+
+
+/* Bright editorial redesign: warm paper, ink typography, jewel-tone accents */
+:root{
+ --bg:#f5f2ec;--paper:#fffdf8;--ink:#25313a;--muted:#707c83;--line:#e5dfd4;
+ --navy:#233b56;--blue:#557bc4;--gold:#b98a39;--shadow:0 16px 42px rgba(40,48,58,.09)
+}
+html{background:#f5f2ec}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(192,159,100,.12),transparent 34%),linear-gradient(135deg,#f7f4ee 0%,#eef2f4 55%,#f8f5ef 100%);color:#25313a}
+header{background:linear-gradient(112deg,#fffdf8 0%,#f5f1e8 65%,#edf1f5 100%);border-bottom:1px solid #e3d8c3}
+header:after{background:linear-gradient(90deg,#b98a39,#b85d83,#648bd9,#8e7ac6)}
+header h1{color:#233b56;text-shadow:none}
+header p{color:#6e7a84}
+.side-inner,.card{background:rgba(255,253,248,.96);border-color:#e4dfd6;box-shadow:0 16px 42px rgba(40,48,58,.09)}
+.side-inner{border-radius:18px}
+.card{border-radius:20px}
+.analysis-shell{border:1px solid #e0d8ca;box-shadow:0 20px 48px rgba(45,52,61,.1);background:linear-gradient(145deg,#fffefa,#fbf8f1)}
+.analysis-top>#poemPanel,.analysis-top>#emotionPanel{padding:28px 30px}
+.analysis-top>#poemPanel{border-color:#e5ded1}
+#literaryBottom{border-color:#e5ded1;padding:24px 30px}
+h2{color:#233b56;letter-spacing:-.035em}
+h3{color:#8a682e}
+h4{color:#516579}
+p{color:#46545e}
+.muted{color:#7a858b}
+#meta{color:#9a7434!important;letter-spacing:.025em}
+#title{color:#233b56;text-shadow:none}
+.poem{color:#34434d}
+.poem mark,.poem .hit{filter:saturate(1.08);box-shadow:0 0 0 1px rgba(50,60,70,.08) inset}
+.poem-key span{border:1px solid rgba(60,70,80,.12)!important;color:#4b5962!important;background:rgba(70,85,100,.045)!important}
+#source a{color:#936b27}
+#dominant{background:linear-gradient(115deg,rgba(185,138,57,.12),rgba(85,123,196,.08));border:1px solid rgba(185,138,57,.3);color:#70501d}
+#bars .bar-track,.compare-track{background:#e9edf0}
+#bars .bar-label,#bars .bar-value{color:#46545e}
+.literary-reading h3{font-size:20px;line-height:1.4;color:#233b56;letter-spacing:-.025em}
+.literary-reading h4{color:#946e2d}
+.literary-reading p{color:#46545e}
+.literary-reading .lit-item{border-color:#e5ded1}
+.literary-reading .lit-caveat{color:#858e91;border-color:#e5ded1}
+#interp{color:#394954}
+#theme{color:#946e2d}
+.intro{color:#707d84}
+.intro strong{color:#233b56}
+.side h2,.side h3{color:#233b56}
+.menu a,.pick{background:#fffdf8;border-color:#e4ded3;color:#4d5c67}
+.menu a:hover,.pick:hover{background:#f5f0e6;border-color:#cbb78d}
+.pick.active{background:linear-gradient(110deg,rgba(185,138,57,.12),rgba(85,123,196,.08));border-color:#c3a46a;color:#60491f;box-shadow:inset 3px 0 #b98a39}
+.pick small{color:#7b878d}
+input,textarea,select,button{color:#25313a}
+textarea,input,select{background:#fffdf8!important;border-color:#dcd6cc!important}
+button{border-color:#d8d0c4}
+.primary{background:#b98a39!important;color:#fffdf8!important;border-color:#b98a39!important}
+.compare-toolbar select{background:#fffdf8;color:#34434d}
+.compare-insight>div,.coverage-note,.compare-empty{background:#f8f6f0;border-color:#e5ded1;color:#68757c}
+.compare-insight b,.coverage-note strong{color:#775a25}
+.compare-values,.compare-label{color:#596771}
+.compare-legend{color:#596771}
+.metric,.word-stat,.insight-card{background:#f8f6f0;border-color:#e5ded1;color:#46545e}
+footer{background:#f0ede6;color:#7b858a;border-top:1px solid #e5ded1}
+.note{background:#f8f6f0;border-color:#e5ded1;color:#596771}
+a{color:#936b27}
+svg text{fill:#46545e}
+.flow-wrap,.map-wrap,.heat-wrap{background:transparent}
+@media(max-width:760px){
+ .analysis-top>#poemPanel,.analysis-top>#emotionPanel{padding:20px}
+ #literaryBottom{padding:20px}
+ header{padding-left:18px;padding-right:18px}
+}
+
+
+/* Bright forest-green editorial palette */
+:root{--bg:#eef3e9;--paper:#fffdf7;--ink:#26372f;--muted:#718078;--line:#dce6da;--navy:#234b3b;--blue:#3f8b68;--gold:#b18b45;--shadow:0 16px 42px rgba(37,65,49,.10)}
+html{background:#edf3e9}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(89,145,105,.16),transparent 34%),linear-gradient(135deg,#f4f6ee 0%,#eaf1e8 55%,#f7f4e9 100%);color:#26372f}
+header{background:linear-gradient(112deg,#fffdf7 0%,#f1f5eb 62%,#e5efe4 100%);border-bottom:1px solid #d4e1d2}
+header:after{background:linear-gradient(90deg,#3e8a68,#b18b45,#6b9a78,#789b8d)}
+header h1{color:#234b3b} header p{color:#718078}
+.side-inner,.card{background:rgba(255,253,247,.97);border-color:#dce6da;box-shadow:0 16px 42px rgba(37,65,49,.10)}
+.analysis-shell{border:1px solid #d6e2d5;box-shadow:0 20px 48px rgba(37,65,49,.12);background:linear-gradient(145deg,#fffdf8,#f9fbf4)}
+.analysis-top>#poemPanel,.analysis-top>#emotionPanel{padding:28px 30px}
+.analysis-top>#poemPanel,#literaryBottom{border-color:#dce6da}
+#literaryBottom{padding:24px 30px}
+h2{color:#234b3b} h3{color:#47795e} h4{color:#547365}
+p{color:#46584e} .muted{color:#7b8980}
+#meta{color:#8b7545!important} #title{color:#234b3b} .poem{color:#34483d}
+.poem-key span{border:1px solid rgba(54,89,67,.14)!important;color:#4d6255!important;background:rgba(68,122,87,.055)!important}
+#source a{color:#397653}
+#dominant{background:linear-gradient(115deg,rgba(62,138,104,.13),rgba(177,139,69,.09));border:1px solid rgba(62,138,104,.28);color:#285b43}
+#bars .bar-track,.compare-track{background:#e8eee7}
+#bars .bar-label,#bars .bar-value{color:#46584e}
+.literary-reading h3{color:#234b3b} .literary-reading h4{color:#47795e}
+.literary-reading p{color:#46584e} .literary-reading .lit-item{border-color:#dce6da}
+.literary-reading .lit-caveat{color:#849087;border-color:#dce6da}
+#interp{color:#394d42} #theme{color:#397653}
+.intro{color:#718078} .intro strong,.side h2,.side h3{color:#234b3b}
+.menu a,.pick{background:#fffdf7;border-color:#dce6da;color:#4d6255}
+.menu a:hover,.pick:hover{background:#f0f5ec;border-color:#9bbda3}
+.pick.active{background:linear-gradient(110deg,rgba(62,138,104,.13),rgba(177,139,69,.08));border-color:#7fa88b;color:#285b43;box-shadow:inset 3px 0 #3e8a68}
+.pick small{color:#7b8980}
+textarea,input,select{background:#fffdf7!important;border-color:#d6e1d5!important}
+button{border-color:#d6e1d5}
+.primary{background:#3e8a68!important;color:#fffdf7!important;border-color:#3e8a68!important}
+.compare-toolbar select{background:#fffdf7;color:#34483d}
+.compare-insight>div,.coverage-note,.compare-empty{background:#f4f7ef;border-color:#dce6da;color:#68776e}
+.compare-insight b,.coverage-note strong{color:#2e684b}
+.compare-values,.compare-label,.compare-legend{color:#596b60}
+.metric,.word-stat,.insight-card{background:#f4f7ef;border-color:#dce6da;color:#46584e}
+footer{background:#eff3e9;color:#7b8980;border-top:1px solid #dce6da}
+.note{background:#f4f7ef;border-color:#dce6da;color:#596b60}
+a{color:#397653} svg text{fill:#46584e}
+@media(max-width:760px){.analysis-top>#poemPanel,.analysis-top>#emotionPanel{padding:20px}#literaryBottom{padding:20px}}
+
+</style></head><body><header><h1>한국시 감정 지도</h1><p>한국시 감정 분석 · 감정 시어 마킹 · 작품 감성 비교</p></header><main><aside class="side"><div class="side-inner"><h2>메뉴</h2><nav class="menu"><a href="#poemPanel">시 목록 (F-01)</a><a href="#weights">분석 가중치 (F-14)</a><a href="#myPoem">내 시 분석하기 (F-11)</a></nav><h2 id="listHeading">시 목록 <span id="count"></span></h2><div class="list" id="list"></div><section id="weights"><h3>분석 가중치</h3><p class="muted">감정별 반영 비중을 조절합니다.</p><div id="weightControls"></div></section><section id="myPoem"><h3>내 시 분석하기</h3><textarea id="customPoem" rows="4" placeholder="분석할 시를 붙여넣으세요."></textarea><button id="analyzeCustom" class="primary">이 시 분석하기</button></section><h3>감정 범주</h3><div id="legend"></div></div></aside><section class="body"><div class="intro"><strong>한국시 감정 지도</strong><span>작품을 선택하면 감정과 의미 구조를 분석합니다.</span></div><article class="card analysis-shell" id="poemAnalysisCard">
+<div class="twocol analysis-top">
+<section id="poemPanel"><div class="muted" id="meta"></div><h2 id="title"></h2><div class="poem" id="text"></div><div class="poem-key" id="poemKey"></div><p class="muted" id="source"></p></section>
+<section id="emotionPanel"><h2>감정 비율</h2><div id="dominant"></div><div id="bars"></div><h3>지배 정서와 해석</h3><p id="interp"></p><p class="muted" id="theme"></p></section>
+</div>
+<section id="literaryBottom"><section class="literary-reading" id="literaryReading" aria-label="문학적 해석"><h3>문학적 해석</h3><div class="lit-item"><h4>주제</h4><p id="litTheme"></p></div><div class="lit-item"><h4>화자</h4><p id="litSpeaker"></p></div><div class="lit-item"><h4>표현</h4><div id="litExpression"></div></div><div class="lit-item"><h4>감상과 해석</h4><p id="litInterpretation"></p></div><p class="lit-caveat">작품 원문과 감정 사전의 감지 결과를 바탕으로 정리한 참고 해석입니다.</p></section></section>
+</article><div class="twocol"><article class="card"><h2>행별 감정 흐름</h2><p class="muted">막대는 각 행에서 감지된 시어 수를 나타냅니다. 막대에 마우스를 올리면 원문과 감지 시어를 볼 수 있습니다.</p><div id="lineFlow" class="flow-wrap"></div>
+<div class="metric-row" id="lineMetrics" aria-live="polite">
+ <div class="metric"><b id="metricHits">—</b><span>감지된 시어 일치</span></div>
+ <div class="metric"><b id="metricUnique">—</b><span>서로 다른 감지 시어</span></div>
+ <div class="metric"><b id="metricLines">—</b><span>감지된 행 / 전체 행</span></div>
+</div>
+<div class="word-stats" id="wordStats" aria-label="감지된 시어 빈도"></div></article><article class="card"><h2>감정 프로필</h2><p class="muted">8개 정서의 비율을 한눈에 보고, 추천 1위 작품과 비교합니다.</p><div id="radar"></div><div id="radarLegend" class="muted"></div><h3>비슷한 감성의 시</h3><div id="recs" class="recs"></div></article></div><article class="card"><h2>최종 분석 다이어그램</h2><p class="muted">작품에서 포착한 시어가 어떤 정서로 읽히고, 어떤 주제로 연결되는지 한눈에 정리합니다.</p><div id="flow"></div></article>
+<article class="card"><h2>분석 요약</h2><p class="muted">감정 사전과 일치한 표현을 바탕으로 핵심 신호를 요약합니다.</p><div id="insightSummary" class="insight-grid" aria-live="polite"></div><div id="coverageNote" class="coverage-note" aria-live="polite"></div></article><article class="card" id="poemCompare"><h2>작품 감정 비교</h2><p class="muted">선택한 작품과 다른 작품의 감정 구성을 같은 기준으로 비교합니다.</p><div class="compare-toolbar"><label for="compareSelect">비교할 작품</label><select id="compareSelect"></select></div><div class="compare-legend"><span><i style="background:#4776b8"></i><span id="compareMainName">선택 작품</span></span><span><i style="background:#d69b25"></i><span id="compareOtherName">비교 작품</span></span></div><div id="compareChart" class="compare-chart"></div><div id="compareInsight" class="compare-insight"></div></article><div class="twocol"><article class="card"><h2>감성 지도 (F-12)</h2><p class="muted">감정 비율을 2차원으로 투영했습니다. 가까운 작품일수록 감정 구성이 비슷합니다.</p><div id="map"></div><p class="muted" id="mapNote"></p></article><article class="card"><h2>전체 작품 감정 비교 (F-10)</h2><p class="muted">작품 행을 누르면 해당 시의 분석으로 이동합니다.</p><div id="heat" class="heat"></div></article></div><div id="notice" class="note"></div></section></main><footer>분석은 감정 사전 문자열 매칭을 이용한 학습용 시각화입니다. 일치 횟수는 작품의 객관적 감정 정답이 아니며, 고어·중의성·반어는 문맥 검토가 필요합니다. 원문과 서지 정보는 각 작품의 출처 페이지에서 최종 대조하세요.</footer>
+<script>
+const E=[
+['슬픔','#4776b8','상실·이별·고통으로 마음이 가라앉는 정서',['슬프','슬픔','눈물','울음','울었','울기는','울어','설움','서럽','애달파','구슬픈','서러운','쓸쓸','고통','한숨','눈물의','눈물로','아프','비통','상실','죽을','죽음','흐느끼','통곡','절망','눈물만','눈물조차','서글프','가슴 아프','못 뵈','못 보','헤어','떠나','이별','잃은','사라지','희미','설움에','서운케','섭섭해','무너졌','슬픔','여읜','시들','섭섭','설움']],
+['그리움','#9470b5','사람·장소·시간을 다시 만나고 싶은 정서',['그립','그리운','그리워','못 잊','잊지','돌아다','옛 꿈','기다','님','그대','사랑하던','보고 싶','가까울','부르','이름','찾으시면','다시 만나','그리던','그리워서','그리움','기억','그대의','불러','부른다','못 뵈','꿈에나','만날','돌아오','멀어라','가고 싶']],
+['기쁨','#d69b25','즐거움과 생기로 마음이 밝아지는 정서',['기쁨','기꺼움','행복','달콤','아름다운','고운','포근','생기','웃음','즐거','밝으','감미','기쁘','환희','반가','기쁨이','즐겁','기쁜','따뜻','훈훈','싱그럽','생동','봄의','고맙','반갑','가뿐','웃음','어깨춤','푸른 웃음']],
+['분노·저항','#d65b52','부당함이나 억압에 맞서는 정서',['분노','항거','저항','거부','쫓겨','짓눌','약한 족속','원망','울분','외치','싸워','흘기','미워','원수','억압','억울','항의','저항','맞서','분개','부당','원통','원망하','싫다','싫어','답답','빼앗','빼앗겨','저항','반항']],
+['두려움·불안','#778392','위협이나 불확실성 앞의 두려움과 불안 정서',['겁','두려','불안','흔들','암초','태풍','위태','쫓기는','겁이','어둠','밀항','흐렸','무서','불길','떨리','위험','불확실','걱정','초조','불안한','겁나','두렵','어찌','흔들리']],
+['평온','#5c9b89','고요하고 안정되어 차분한 정서',['고요','평온','편안','차분','잔잔','잠착','훈훈','하이얗','고요히','포근','고요한','잠잠','조용','평화','온화','안온','고요한 밤','잔잔한','따스','따뜻']],
+['외로움','#8a929f','타인과 단절되어 홀로 남았다고 느끼는 정서',['홀로','혼자','외로','숨어','숨겨','아무도','한복판','하나도 없','고립','밤을 새','섬돌 뒤','쓸쓸','혼자서','홀로서','고독','단절','외로운','외롭다','남겨','버려','아무 말','곁에 없']],
+['자부심·희망','#4c9955','자신이나 공동체의 가치에 긍지를 느끼거나 기대하는 정서',['이겼다','우승','영웅','감격','용감','전승','희망','꿈','왕','가호','외치고','밝으려','희망찬','빛나','자랑','긍지','자부심','기대','소망','이루','새로운 날','승리','용기','믿음','기다리','보람','다시','의지','가자','싶다','봄을','피기까지']]
+];
+const P=[
+['통곡','이상화','1926',1943,'하늘을 우러러 울기는 하여도\n하늘이 그리워 울음이 아니라\n두 발을 못 뻗는 이 땅이 애달파\n하늘을 흘기니\n울음이 터진다.\n해야 웃지 마라,\n달도 뜨지 마라.','13313936','억압된 현실에 대한 슬픔과 저항','현실의 땅이 애달파 울음이 터지는 화자의 절규가 중심이다. 하늘을 향한 시선은 위로가 아니라 현실을 향한 원망으로 바뀐다. 마지막 명령형은 슬픔을 넘어선 항의로 읽힌다.'],
+['꽃나무','이상','1933',1937,'벌판 한복판에 꽃나무 하나가 있소. 근처에는 꽃나무가 하나도 없소. 꽃나무는 제가 생각하는 꽃나무를 열심으로 생각하는 것처럼 열심으로 꽃을 피워가지고 섰소. 꽃나무는 제가 생각하는 꽃나무에게 갈 수 없소. 나는 막 달아났소. 한 꽃나무를 위하여 그러는 것처럼 나는 참 그런 이상스러운 풍경을 내었소.','9000914','단절과 자기 인식','꽃나무는 주변과 단절된 존재로 제시된다. 자신이 생각하는 꽃나무에게 갈 수 없다는 문장은 이상과 현실의 간극을 드러낸다. 화자의 달아남은 그 간극을 바라보는 불안정한 내면을 보여준다.'],
+['빼앗긴 들에도 봄은 오는가','이상화','1926',1943,'지금은 남의 땅― 빼앗긴 들에도 봄은 오는가?\n나는 온몸에 햇살을 받고\n푸른 하늘 푸른 들이 맞붙은 곳으로\n가르마 같은 논길을 따라 꿈 속을 가듯 걸어만 간다.\n입술을 다문 하늘아, 들아,\n내 맘에는 내 혼자 온 것 같지를 않구나!\n네가 끌었느냐, 누가 부르더냐. 답답워라, 말을 해 다오.\n바람은 내 귀에 속삭이며\n한 자욱도 섰지 마라, 옷자락을 흔들고.\n종다리는 울타리 너머 아씨같이 구름 뒤에서 반갑다 웃네.\n고맙게 잘 자란 보리밭아,\n간밤 자정이 넘어 내리던 고운 비로\n너는 삼단 같은 머리털을 감았구나, 내 머리조차 가뿐하다.\n혼자라도 가쁘게나 가자.\n마른 논을 안고 도는 착한 도랑이\n젖먹이 달래는 노래를 하고, 제 혼자 어깨춤만 추고 가네.\n나비 제비야 깝치지 마라.\n맨드라미 들마꽃에도 인사를 해야지.\n아주까리 기름을 바른 이가 지심 매던 그 들이라 다 보고 싶다.\n내 손에 호미를 쥐어 다오.\n살진 젖가슴과 같은 부드러운 이 흙을\n발목이 시도록 밟아도 보고, 좋은 땀조차 흘리고 싶다.\n강가에 나온 아이와 같이,\n짬도 모르고 끝도 없이 닫는 내 혼아\n무엇을 찾느냐, 어디로 가느냐, 웃어웁다, 답을 하려무나.\n나는 온몸에 풋내를 띠고,\n푸른 웃음 푸른 설움이 어우러진 사이로\n다리를 절며 하루를 걷는다. 아마도 봄 신령이 지폈나 보다.\n그러나, 지금은― 들을 빼앗겨 봄조차 빼앗기겠네.','9001014','빼앗긴 국토에 대한 애정과 상실, 저항 의지','봄의 생기와 들판의 아름다움은 기쁨과 애정을 불러오지만, 들을 빼앗긴 현실을 깨닫는 순간 설움과 답답함으로 바뀐다. 자연의 감각어와 현실 인식이 맞물려 상실감과 저항 의지를 드러낸다.'], 
+['떠나가는 배','박용철','1930',1938,'떠나가는 배\n나 두야 간다\n나의 이 젊은 나이를\n눈물로야 보낼거냐\n나 두야 가련다.\n아늑한 이항군들 손쉽게야 버릴거냐\n안개같이 물어린 눈에도 비치나니\n골짜기마다 발에 익은 뭇부리 모양\n주름살도 눈에 익은 아, 사랑하던 사람들\n버리고 가는 이도 못 잊는 마음\n쫓겨가는 마음인들 무어 다르랴\n돌아다보는 구름에는 바람이 희살짓는다\n앞 대일 언덕인들 마련이나 있을거냐\n나 두야 가련다\n나의 이 젊은 나이를\n눈물로야 보낼거냐\n나 두야 간다.','9000540','이별의 슬픔과 떠남의 결의','화자는 익숙한 고향과 사랑하던 사람들을 두고 떠나야 한다. 반복되는 떠남의 말에는 결심과 망설임이 함께 담긴다. 눈물과 돌아보는 시선은 떠남이 고통스러운 선택임을 보여준다.'],
+['봄은 고양이로다','이장희','1924',1929,'봄은 고양이로다\n꽃가루와 같이 부드러운 고양이의 털에\n고운 봄의 香氣가 어리우도다.\n금방울과 같이 호동그란 고양이의 눈에\n미친 봄의 불길이 흐르도다.\n고요히 다문 고양이의 입술에\n포근한 봄 졸음이 떠돌아라.\n날카롭게 쪽 뻗은 고양이의 수염에\n푸른 봄의 生氣가 뛰놀아라.','9030262','고양이를 통해 감각한 봄의 생기','고양이의 털·눈·입술·수염에 봄의 감각을 겹쳐 놓는다. 부드러움과 포근함, 푸른 생기는 봄의 생동감을 전달한다. 고요한 장면과 활발한 생기가 어우러져 따뜻한 분위기를 만든다.'],
+['나는 왕이로소이다','홍사용','1923',1947,'나는 왕(王)이로소이다\n나는 왕(王)이로소이다. 나는 왕(王)이로소이다. 어머니의 가장 어여쁜 아들, 나는 왕(王)이로소이다. 가장 가난한 농군의 아들로서 그러나 시왕전(十王殿)에서도 쫓기어 난 눈물의 왕(王)이로소이다.\n“맨 처음으로 내가 너에게 준 것이 무엇이냐?” 이렇게 어머니께서 물으시면은\n“맨 처음으로 어머니께 받은 것은 사랑이었지요마는 그것은 눈물이더이다” 하겠나이다.\n다른 것도 많지요마는\n“맨 처음으로 내가 너에게 한 말이 무엇이냐?” 이렇게 어머니께서 물으시면은\n“맨 처음으로 어머니께 드린 말씀은 ‘젖 주세요’ 하는 그 소리였지요마는,\n그것은 ‘으아’ 하는 울음이었나이다” 하겠나이다. 다른 말씀도 많지요마는\n이것은 노상 왕(王)에게 들려 주신 어머니의 말씀인데요.\n왕(王)이 처음으로 이 세상(世上)에 올 때에는 어머니의 흘리신 피를 몸에다 위감고 왔더랍니다.\n그날에 동네(洞內)의 늙은이와 젊은이들은 모두 “무엇이냐?”고 쓸데없는 물음질로 한참 바쁘게 오고 갈 때에도\n어머니께서는 기꺼움보다도 아무 대답도 없이 속 아픈 눈물만 흘리셨답니다.\n발가숭이 어린 왕(王) 나도 어머니의 눈물을 따라서 발버둥질치며 “으아” 소리쳐 울더랍니다.\n그날 밤도 이렇게 달 있는 밤인데요.\n오스름달이 무리 서고 뒷동산에 부엉이 울음 울던 밤인데요.\n어머니께서는 구슬픈 옛이야기를 하시다가요, 일없이 한숨을 길게 쉬시며 웃으시는 듯한 얼굴을 얼른 속이시더이다.\n왕(王)은 노상 버릇인 눈물이 나와서 그만 끝까지 설게 울어 버렸소이다. 울음의 뜻은 도무지 모르면서도요.\n어머니께서 조소실 때에는 왕(王)만 혼자 울었소이다.\n어머니의 지우시는 눈물이 젖 먹는 왕(王)의 뺨에 떨어질 때에면, 왕(王)도 따라서 시름없이 울었소이다.\n열한 살 먹던 해 정월(正月) 열나흘 날, 맨댓머리로 그림자를 보러 갔을 때인데요, 명(命)이나 긴가 짧은가 보려고.\n왕(王)의 동무 장난꾼 아이들이 심술스럽게 놀리더이다. 오가지 없는 그림자라고요.\n왕(王)은 소리쳐 울었소이다 어머니께서 들으시도록 죽을까 겁이 나서요.\n나무꾼의 산(山)타령을 따라가다가 건넛산(山) 비탈로 지나가는 상두꾼의 구슬픈 노래를 처음 들었소이다.\n그 길로 움담우물로 가자면 지름길로 들어서면은 짤레나무 가시덤불에서 처량히 우는 한 마리 파랑새를 보았소이다.\n그때 철없는 어린 왕(王) 나는 동무라 하고 쫓아가다가가 돌부리에 걸리어 넘어져서 무릎을 비비며 울었소이다.\n할머니 산소 앞에 꽃 심으러 가던 한식(寒食)날 아침에\n어머니께서는 왕(王)에게 하얀 옷을 입히시더이다.\n그리고 귀밑머리를 단단히 땋아 주시며\n“오늘부터는 아무쪼록 울지 말아라.”\n아아, 그 때부터 눈물의 왕(王)은!\n어머니 몰래 남모르게 속 깊은 소리 없이 혼자 우는 그것이 버릇이 되었소이다.\n누우런 떡갈나무 우거진 산길로 허물어진 봉화(烽火) 옛 앞으로 쫓긴 이의 노래를 부르며 어슬렁거릴 때에, 바위 밑에 돌부처는 모른 체하며 감중련(坎中連)하고 앉았더이다.\n아아, 뒷동산 장군(將軍) 바위에서 날마다 자고 가는 뜬구름은 얼마나 많이 왕(王)의 눈물을 싣고 갔는지요.\n나는 왕(王)이로소이다. 어머니의 외아들 나는 이렇게 왕(王)이로소이다.\n그러나 그러나 눈물의 왕(王)! 이 세상(世上) 어느 곳에든지 설움 있는 땅은 모두 왕(王)의 나라로소이다.','9002193','가난과 설움 속에서 자라난 존재의 연민','화자는 왕이라는 역설적 호칭으로 가난하고 슬픈 삶을 말한다. 어머니의 눈물과 자신의 울음은 개인의 고통을 사회의 고통으로 넓힌다. 설움 있는 땅을 모두 자신의 나라로 선언하며 고통받는 이들에 대한 연민을 드러낸다.'],
+['오오, 조선의 남아여!','심훈','1936',1936,'-- 백림(伯林) 마라톤에 우승한 손, 남 영웅에게\n그대들의 첩보(捷報)를 전하는 호외 뒷 등에\n붓을 달리는 이 손은 형용 못할 감격에 떨린다.\n이역의 하늘 아래서 그대들의 심장속에 용솟음치던 피가\n2천 3백만의 한사람인 내 혈관속을 달리기 때문이다.\n<이겼다>는 소리를 들어보지 못한 우리의 고막은\n깊은 밤 전승(戰勝)의 방울소리에 터질 듯 찢어질 듯.\n침울한 어둠속에 짓눌렸던 고토(故土)의 하늘도\n올림픽 격화(炬火)를 켠 것처럼 화다닥 밝으려하는구나!\n오늘 밤 그대들은 꿈 속에서 조국의 전승을 전하고자\n<마라톤> 험한 길을 달려다갔다 절명한 <아테네>의 병사를 만나 보리라\n그보다도 더 용감하였던 선조들의 정령이 가호하였음에\n두 용사 서로 껴안고 느낀째 울었으리라.\n오오, 나는 외치고 싶다! 마이크를 쥐고\n전 세계의 인류를 향해서 외치고 싶다!\n「인제도 인제도 너희들은 우리를\n약한 족속이라고 부를 터이냐!」\n1936.8.10 새벽 신문호외 이면에 쓴 절필.','13313844','민족적 감격과 긍지','마라톤 우승 소식은 개인을 넘어선 감격을 일으킨다. 어둠과 밝음의 대비는 식민지 현실 속에서 되살아나는 자긍심을 표현한다. 마지막 외침은 조선인을 약하다고 부르던 시선에 맞서는 선언이다.'],
+['생시에 못 뵈올 님을','변영로','1924',1961,'생시에 못 뵈올 님을 꿈에나 뵐가 하여\n꿈가는 푸른 고개 넘기는 넘었으나\n꿈조차 흔들리우고 흔들리어\n그립던 그대 가까울 듯 멀어라.\n아, 미끄럽지 않은 곳에 미끄러져\n그대와 나 사이엔 만리가 격했어라.\n다시 못 뵈올 그대의 고운 얼굴\n사라지는 옛 꿈보다도 희미하여라.\n— 『廢墟以後[폐허이후]』, 1924. 1','9036655','만날 수 없는 임에 대한 그리움','화자는 생전에 만나지 못한 임을 꿈에서라도 만나려 한다. 꿈속에서도 거리가 좁혀지지 않아 그리움과 상실감이 깊어진다. 임의 얼굴이 희미해지는 마지막 장면은 만남의 불가능성을 강조한다.'],
+['귀뚜라미','노천명','1938',1957,'귀뚜라미\n몸둔 곳 알려서는 덜 좋아-\n이런 모양 보여서는 안 되는 까닭에\n숨어서 기나긴 밤 울어 새웁니다.\n밤이면 나와 함께 우는 이도 있어\n달이 밝으면 더 깊이 숨겨 둡니다.\n오늘도 저 섬돌 뒤\n내 슬픈 밤을 지켜야 합니다.','9023116','숨은 존재의 외로움과 슬픔','귀뚜라미는 모습을 드러내지 않고 밤새 운다. 함께 우는 존재가 있어도 밝은 달 아래에서는 더 깊이 숨는다. 슬픈 밤을 지켜야 한다는 마지막 행이 고독한 정서를 모은다.'],
+['무상','김상용','1930',1951,'無常[무상]\n싸늘한 하날밑 바람이 부네\n서러운 창우에 바람이 부네\n바람에 쓸어져 달리는 넋은\n바람타고 새돌다 어디로 가나\n새 되면 반드시 덧는단 말이.\n흐르는 듯 人生[인생]의 歲月[세월]이 가네\n白髮[백발]만 남겨놓고 歲月[세월]이 가네\n白髮[백발]만 남겨놓고 가는 靑春[청춘]\n歲月[세월]타고 흘러서 어디로 가나\n새 되면 반드시 늙는단 말이.\n들사간에 넙 덧는 바람소리에\n달 어린 가을밤을 홀로 새면서\n百[백]번이나 몸가는 곳 무러 보았네\n그러나 내 말은 듣도 않는 지\n대답없는 들우에 바람만 불어.\n(『東亞日報[동아일보]』, 1930년 11월 14일)','9033870','세월과 삶의 덧없음','차가운 바람과 흐르는 세월은 삶의 무상함을 상징한다. 화자는 청춘이 지나고 백발만 남는 변화를 바라보며 삶의 방향을 묻는다. 대답 없이 바람만 부는 장면으로 허무와 쓸쓸함이 남는다.'],
+['먼 후일','김소월','1920',1934,'먼 훗날 당신이 찾으시면\n그때에 내 말이 잊었노라\n당신이 속으로 나무라면\n무척 그리다가 잊었노라\n그래도 당신이 나무라면\n믿기지 않아서 잊었노라\n오늘도 어제도 아니 잊고\n먼 훗날 그때에 잊었노라','9000251','잊지 못하는 마음과 체념의 말','화자는 훗날 임이 찾아오면 잊었다고 말하겠다고 반복한다. 오늘도 어제도 잊지 못했다는 고백이 그 말의 반어성을 드러낸다. 그리움과 체념이 겹쳐져 절제된 슬픔을 만든다.'],
+['모란이 피기까지는','김영랑','1934',1950,'모란이 피기까지는\n나는 아직 나의 봄을 기다리고 있을 테요\n모란이 뚝뚝 떨어져 버린 날\n나는 비로소 봄을 여읜 설움에 잠길 테요\n오월 어느 날 그 하루 무덥던 날\n떨어져 누운 꽃잎마저 시들어 버리고는\n천지에 모란은 자취도 없어지고\n뻗쳐 오르던 내 보람 서운케 무너졌느니\n모란이 지고 말면 그뿐 내 한 해는 다 가고 말아\n삼백예순 날 하냥 섭섭해 우옵내다\n모란이 피기까지는\n나는 아직 기다리고 있을 테요\n찬란한 슬픔의 봄을','9000350','기다림과 상실의 설움, 다시 기다리려는 의지','모란이 피기를 기다리는 동안에는 기대와 희망이 이어진다. 꽃이 떨어진 뒤에는 설움과 섭섭함이 밀려오지만, 마지막에 다시 기다리겠다는 의지가 나타난다. 기다림·상실·희망이 한 작품 안에서 뚜렷하게 연결된다.'], 
+['복종','한용운','1926',1944,'남들은 자유를 사랑한다지만 나는 복종을 좋아하여요\n자유를 모르는 것은 아니지만 당신에게는 복종만 하고 싶어요\n복종하고 싶은데 복종하는 것은 아름다운 자유보다도 달콤합니다 그것이 나의 행복입니다\n그러나 당신이 나더러 다른 사람을 복종하라면 그것만은 복종할 수가 없습니다\n다른 사람에게 복종하려면 당신에게 복종할 수가 없는 까닭입니다','9001758','자발적 복종에 담긴 사랑과 헌신','화자는 복종을 사랑하는 대상에게 스스로 선택한 태도로 말한다. 그 복종은 행복과 달콤함으로 표현된다. 다른 사람에게는 복종할 수 없다는 결말이 대상에 대한 특별한 헌신을 강조한다.'],
+['노정기','이육사','1937',1944,'路程記(노정기)\n목숨이란 마치 깨어진 배조각\n여기저기 흩어진 마을이 구죽구죽한 어촌(漁村)보담 어설프고\n삶의 티끌만 오래 묵은 포범(布帆)처럼 달아매었다.\n남들은 기뻤다는 젊은 날이었건만\n밤마다 내 꿈은 서해(西海)를 밀항(密航)하는 「짱크」와 같이\n소금에 절고 조수(潮水)에 부프러 올랐다.\n항상 흐렸한밤 암초(暗礁)를 벗어나면 태풍(颱風)과 싸워가고\n전설(傳說)에 읽어본 산호도(珊瑚島)는 구경도 못하는\n그곳은 남십자성(南十字星)이 비쳐주도 않았다.\n쫓기는 마음 지친 몸이길래\n그리운 지평선(地平線)을 한숨에 기오르면\n시궁치는 열대식물(熱帶植物)처럼 발목을 오여쌌다\n새벽 밀물에 밀려온 거미이나\n다 삭아빠진 소라 껍질에 나는 붙어 왔다.\n머-ㄴ 항구(港口)의 노정(路程)에 올러간 생활(生活)을 드려다보며','9001039','고단한 삶의 여정과 상실감','깨어진 배와 거친 바다는 화자의 위태롭고 지친 삶을 비유한다. 그리운 지평선을 향해도 발목을 붙잡는 시궁창이 나타나 이상과 현실의 간극을 만든다. 제공된 원문이 끝에서 잘려 있어 이 해석은 현재 수록된 부분에 한정한다.'],
+['인동차','정지용','1941',1950,'忍冬茶[인동차]\n老主人[노주인]의 膝壁[장벽]에\n無時[무시]로 忍冬[인동] 삼긴물이 나린다.\n자작나무 덩그럭 불이\n도로 피어 붉고,\n구석에 그늘 지어\n무가 순돋아 파릇 하고,\n흙냄새 훈훈히 김도 사리다가\n바깥 風雪[풍설]소리에 잠착 하다.\n山中[산중]에 冊曆[책력]도 없이\n三冬[삼동]이 하이얗다.','9029848','겨울의 고요와 인내','실내의 차와 불빛, 파릇한 싹이 겨울 풍경 속에 놓인다. 바깥의 풍설과 안쪽의 훈훈함이 대비되어 차분한 분위기를 만든다. 계절의 시간을 조용히 견디는 장면에서 평온과 인내가 느껴진다.']
+];
+// 선택한 최종 15편: 기존 작품은 보존하고, 교체가 확정된 두 작품만 반영
+P[2]=['눈이여! 어서 나려 다오','오일도','1936',1946,"눈이여! 어서 나려 다오.\n\n눈이여 어서 나려 다오\n저 — 荒漠[황막]한 벌판을 희게 덮어 다오.\n\n차디찬 서리의 毒杯[독배]에 입술 터지고\n無慈悲[무자비]한 바람 때없이 지나는 잔 칼질 길에\n피투성이 落葉[낙엽]이 가득 쌓인\n大地[대지]의 젖가슴 포오럽겁 빛의 傷處[상처]를.\n\n눈이여 어서 나려 다오\n저 — 앙상한 앞산을 고이 덮어 다오.\n\n死骸[사해]의 寒枝[한지] 위에\n까마귀 운다.\n錦繡[금수]의 옷과 靑春[청춘]의 肉體[육체]를 다 빼앗기고\n寒戟[한위]에 쭈구리는 검은 얼굴을.\n\n눈이여! 펄펄 나려 다오\n太陽[태양]이 또 그 위에 빛나리라.\n\n가슴 아픈 옛 記憶[기억]을 묻어 보내고\n싸늘한 현실을 잊고\n聖域[성역]의 새 아침 찬 淨土[정토] 위에\n내 靈[영]을 내 靈[영]을 쉬이려는 希願[희원]이오니.",'9031584','상처 입은 현실을 덮고 새 아침을 바라는 소망','차가운 서리와 무자비한 바람, 피투성이 낙엽은 고통스러운 현실을 드러낸다. 화자는 눈이 내려 그 상처를 덮어 주기를 바란다. 태양과 새 아침, 영혼의 쉼을 바라는 마지막 부분은 회복의 소망을 더한다.'];
+P[11]=['자화상','윤동주','1939',1945,"自画像(자화상)\n\n산모퉁이를 돌아 논가 외딴우물을 홀로 찾아가선\n가만히 들여다 봅니다.\n\n우물속에는 달이 밝고 구름이 흐르고 하늘이\n펼치고 파아란 바람이 불고 가을이 있습니다.\n\n그리고 한 사나이가 있습니다.\n어쩐지 그 사나이가 미워져 돌아갑니다.\n\n돌아가다 생각하니 그 사나이가 가엾어집니다.\n도로가 들여다 보니 사나이는 그대로 있습니다.\n\n다시 그 사나이가 미워져 돌아갑니다.\n돌아가다 생각하니 그 사나이가 그리워집니다.\n\n우물속에는 달이 밝고 구름이 흐르고 하늘이\n펼치고 파아란 바람이 불고 가을이 있고\n追憶처럼 사나이가 있습니다.",'9000799','자기 성찰 속에서 미움·연민·그리움으로 변화하는 마음','화자는 우물 속 자신을 미워하며 돌아서지만, 곧 가엾게 여기고 다시 그리워한다. 같은 대상을 향한 감정이 반복 속에서 달라지며 자기 이해의 과정이 드러난다. 맑은 자연 풍경과 사나이의 모습이 대비되어 내면을 바라보는 고요한 성찰의 분위기를 만든다.'];
+const URL=id=>`https://gongu.copyright.or.kr/gongu/wrt/wrt/view.do?wrtSn=${id}&menuNo=200019`;
+function analyze(t){
+  const lines=t.split('\n').map(s=>s.trim()).filter(Boolean),counts=E.map(()=>0),ls=[];
+  const terms=E.flatMap((e,j)=>e[3].filter(w=>w.length>=2).map(w=>({w,j}))).sort((a,b)=>b.w.length-a.w.length||a.w.localeCompare(b.w,'ko'));
+  for(let [n,line] of lines.entries()){
+    const c=E.map(()=>0),hits=[];let i=0;
+    while(i<line.length){let found=null;for(const term of terms){if(line.startsWith(term.w,i)){found=term;break;}}
+      if(found){c[found.j]++;hits.push({w:found.w,j:found.j});i+=found.w.length;}else{i++;}}
+    c.forEach((v,j)=>counts[j]+=v);ls.push({n:n+1,line,c,hits});
+  }
+  const total=counts.reduce((a,b)=>a+b,0);return{counts,vec:counts.map(x=>total?x/total:0),ls,total};
+}
+
+
+// 기술명세서의 식별자 및 필드 이름도 제공한다.
+// 기존 화면 코드는 배열 인덱스를 사용하므로, 호환성을 유지하면서 명명 필드를 덧붙인다.
+const POEM_IDS=[
+  'tonggok','flower_tree','stolen_field','departing_boat','spring_is_cat',
+  'i_am_the_king','oh_joseon_youth','beloved_in_dream','cricket','impermanence',
+  'distant_future','self_portrait','obedience','journey_record','honeysuckle_tea'
+];
+P.forEach((p,i)=>{
+  Object.assign(p,{
+    id:POEM_IDS[i], title:p[0], poet:p[1], year:p[2], poetDeath:p[3],
+    text:p[4], source:URL(p[5]), theme:p[6], interp:p[7]
+  });
+});
+const EMOTION_KEYS=['sad','longing','joy','resistance','anxiety','calm','loneliness','hope'];
+E.forEach((e,i)=>Object.assign(e,{
+  k:EMOTION_KEYS[i], name:e[0], color:e[1], def:e[2]
+}));
+
+const R=P.map(p=>analyze(p[4]));let cur=0;let compareCur=1;let weights=E.map(()=>1);const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function cos(a,b){let d=a.reduce((s,x,i)=>s+x*b[i],0),aa=Math.sqrt(a.reduce((s,x)=>s+x*x,0)),bb=Math.sqrt(b.reduce((s,x)=>s+x*x,0));return aa&&bb?d/(aa*bb):0}
+function highlightPoem(text){
+  const terms=E.flatMap((e,j)=>e[3].map(w=>({w,j}))).sort((a,b)=>b.w.length-a.w.length||a.w.localeCompare(b.w,'ko'));
+  return text.split('\n').map(line=>{
+    let out='',i=0;
+    while(i<line.length){
+      let found=null;
+      for(const term of terms){if(line.startsWith(term.w,i)){found=term;break;}}
+      if(found){out+=`<mark data-e="${found.j}" title="${esc(E[found.j][0])}">${esc(found.w)}</mark>`;i+=found.w.length;}
+      else{out+=esc(line[i]);i++;}
+    }
+    return out;
+  }).join('\n');
+}
+
+function weightedVec(r){
+ const vals=r.vec.map((v,i)=>v*weights[i]),sum=vals.reduce((a,b)=>a+b,0);
+ return vals.map(v=>sum?v/sum:0);
+}
+function renderComparison(){
+ const sel=$('compareSelect');
+ if(!sel)return;
+ if(compareCur===cur)compareCur=P.length>1?(cur===0?1:0):cur;
+ sel.innerHTML=P.map((q,i)=>`<option value="${i}" ${i===compareCur?'selected':''} ${i===cur?'disabled':''}>${esc(q[0])} · ${esc(q[1])}</option>`).join('');
+ $('compareMainName').textContent=P[cur][0];
+ $('compareOtherName').textContent=P[compareCur]?.[0]||'비교 작품';
+ if(compareCur===cur||!P[compareCur]){
+   $('compareChart').innerHTML='<div class="compare-empty">비교할 다른 작품을 선택해 주세요.</div>';
+   $('compareInsight').innerHTML='';return;
+ }
+ const a=weightedVec(R[cur]),b=weightedVec(R[compareCur]);
+ $('compareChart').innerHTML=E.map((e,i)=>{
+   const av=Math.round(a[i]*100),bv=Math.round(b[i]*100);
+   return `<div class="compare-row"><div class="compare-label">${esc(e[0])}</div><div class="compare-bars"><div class="compare-track" title="${esc(P[cur][0])} ${av}%"><div class="compare-fill" style="width:${av}%;background:#4776b8"></div></div><div class="compare-track" title="${esc(P[compareCur][0])} ${bv}%"><div class="compare-fill" style="width:${bv}%;background:#d69b25"></div></div></div><div class="compare-values"><span>${av}%</span><span>${bv}%</span></div></div>`;
+ }).join('');
+ const diffs=E.map((e,i)=>({name:e[0],a:a[i],b:b[i],delta:Math.abs(a[i]-b[i])})).sort((x,y)=>y.delta-x.delta);
+ const common=E.map((e,i)=>({name:e[0],score:Math.min(a[i],b[i])})).filter(x=>x.score>0).sort((x,y)=>y.score-x.score).slice(0,3);
+ const sharedWords=(R[cur].ls.flatMap(l=>l.hits).map(h=>h.w)).filter((w,i,arr)=>arr.indexOf(w)===i&&R[compareCur].ls.some(l=>l.hits.some(h=>h.w===w)));
+ const onlyA=[...new Set(R[cur].ls.flatMap(l=>l.hits).map(h=>h.w))].filter(w=>!R[compareCur].ls.some(l=>l.hits.some(h=>h.w===w))).slice(0,4);
+ const onlyB=[...new Set(R[compareCur].ls.flatMap(l=>l.hits).map(h=>h.w))].filter(w=>!R[cur].ls.some(l=>l.hits.some(h=>h.w===w))).slice(0,4);
+ $('compareInsight').innerHTML=`<div><b>공통으로 감지된 정서</b><span>${common.map(x=>esc(x.name)).join(' · ')||'공통 정서 없음'}</span></div><div><b>차이가 가장 큰 정서</b><span>${diffs[0]&&diffs[0].delta>0?`${esc(diffs[0].name)} · ${Math.round(diffs[0].delta*100)}%p 차이`:'큰 차이가 감지되지 않음'}</span></div><div><b>공통 시어</b><span>${sharedWords.slice(0,6).map(esc).join(' · ')||'공통 시어 없음'}</span></div><div><b>작품별 시어</b><span>${esc(P[cur][0])}: ${onlyA.map(esc).join(' · ')||'없음'}<br>${esc(P[compareCur][0])}: ${onlyB.map(esc).join(' · ')||'없음'}</span></div>`;
+}
+function poemTextLineCount(text){return text.split(/\r?\n/).filter(line=>line.trim()).length;}
+function render(){const p=P[cur],r=R[cur];const weighted=r.vec.map((v,i)=>v*weights[i]);const wsum=weighted.reduce((a,b)=>a+b,0);const wvec=weighted.map(v=>wsum?v/wsum:0);$('count').textContent=`${P.length}편`;$('list').innerHTML=P.map((p,i)=>`<button class="pick ${i===cur?'active':''}" data-i="${i}">${i+1}. ${esc(p[0])}<small>${esc(p[1])}</small></button>`).join('');document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render()});$('meta').textContent=`${p[1]} · 발표 ${p[2]}년 · 사망 ${p[3]}년`;$('title').textContent=p[0];$('text').innerHTML=highlightPoem(p[4]);$('poemKey').innerHTML=E.map((e,i)=>r.vec[i]>0?`<span style="background:${e[1]}22;border-color:${e[1]}66">${esc(e[0])} · ${Math.round(r.vec[i]*100)}%</span>`:'').join('');$('source').innerHTML=p[5]?`원문 출처: 한국저작권위원회 공유마당 · <a href="${URL(p[5])}" target="_blank" rel="noopener">원문 페이지 열기</a><br><span class="muted">${URL(p[5])}</span>`:'사용자 입력 작품 · 원문 출처는 입력자가 확인해야 합니다.';const literary=$('literaryReading'),literaryBottom=$('literaryBottom'),emotionPanel=$('emotionPanel');const shortPoem=poemTextLineCount(p[4])<=9;if(shortPoem){literaryBottom.appendChild(literary);literary.classList.add('is-below-poem');literary.classList.remove('is-in-analysis')}else{emotionPanel.appendChild(literary);literary.classList.add('is-in-analysis');literary.classList.remove('is-below-poem')}let d=wvec.indexOf(Math.max(...wvec));$('dominant').textContent=r.total?`지배 정서: ${E[d][0]} (${Math.round(wvec[d]*100)}%)`:'감지 시어 없음';$('bars').innerHTML=E.map((e,i)=>({e,i,v:wvec[i]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).map(({e,i,v})=>`<div class="bar"><span>${e[0]}</span><div class="track"><div class="fill" style="width:${v*100}%;background:${e[1]}"></div></div><b>${Math.round(v*100)}%</b></div>`).join('')||'<p class="muted">사전에 일치하는 시어가 없습니다.</p>';$('interp').textContent=p[7];$('theme').textContent='주제: '+p[6];
+// 문학적 해석: 기존 작품별 주제·해석과 원문에서 감지된 화자 단서를 함께 제시
+$('litTheme').textContent=p[6];
+const poemText=p[4], firstPerson=/\b(나는|내가|내|나의|우리|우리는|우리의)\b/.test(poemText), secondPerson=/\b(그대|당신|너|너희|님)\b/.test(poemText), imperative=/(마라|다오|하라|가자|오라|말아라|보아라)/.test(poemText), question=/[?？]/.test(poemText);
+let speakerText=firstPerson?'1인칭 표현을 통해 자신의 감정이나 생각을 드러내는 화자로 읽힙니다. ': '작품 속 장면과 대상을 바라보며 정서를 드러내는 화자로 읽힙니다. ';
+if(secondPerson)speakerText+='그대·당신·너와 같은 호칭이 있어 대상에게 말을 건네는 어조도 나타납니다. ';
+if(imperative)speakerText+='명령·청유형 표현이 화자의 강한 바람이나 태도를 드러냅니다. ';
+if(question)speakerText+='물음의 형식으로 생각이나 감정을 강조합니다.';
+$('litSpeaker').textContent=speakerText;
+const expressionWords=[...new Set(r.ls.flatMap(l=>l.hits.map(h=>h.w)))].slice(0,8);
+$('litExpression').innerHTML=`<p>감정 사전과 일치한 시어를 중심으로 표현을 살펴볼 수 있습니다.</p><div class="lit-words">${expressionWords.map(w=>`<span>${esc(w)}</span>`).join('')||'<span>감지된 시어 없음</span>'}</div>`;
+$('litInterpretation').textContent=p[7];let hs=[...new Map(r.ls.flatMap(l=>l.hits.map(h=>[h.w+'|'+h.j,{...h}]))).values()].slice(0,8);let active=E.map((e,i)=>({e,i,v:r.vec[i]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,4);let sw=930,top=42,padY=52,rowH=27;
+let words=hs.length?hs.map(h=>h.w):['감지된 시어 없음'];
+let emo=active.length?active.map(x=>`${x.e[0]} ${Math.round(x.v*100)}%`):['감지 정서 없음'];
+const topEmotions=active.slice(0,3);
+const wordChips=words.slice(0,6).map(w=>`<span class="meaning-word">${esc(w)}</span>`).join('');
+const emotionRows=topEmotions.map(x=>`<div class="meaning-emotion"><div class="meaning-emotion-top"><span>${esc(x.e[0])}</span><span>${Math.round(x.v*100)}%</span></div><div class="meaning-emotion-track"><div class="meaning-emotion-fill" style="width:${Math.max(3,x.v*100)}%;background:${x.e[1]}"></div></div></div>`).join('')||'<p class="muted">감지된 정서가 없습니다.</p>';
+$('flow').innerHTML=`<div class="meaning-flow" role="group" aria-label="시어에서 감정과 주제로 이어지는 분석">
+ <section class="meaning-stage"><div class="meaning-stage-head"><span class="meaning-stage-num">01</span> TEXT SIGNALS</div><h3>핵심 시어</h3><div class="meaning-words">${wordChips}</div><div class="meaning-note">작품에서 감정 사전과 일치한 표현${hs.length>6?' 중 일부를 표시합니다.':'.'}</div></section>
+ <div class="meaning-connector" aria-hidden="true">›</div>
+ <section class="meaning-stage"><div class="meaning-stage-head"><span class="meaning-stage-num">02</span> EMOTION</div><h3>감지된 정서</h3>${emotionRows}<div class="meaning-note">시어의 일치 결과를 정서 범주별로 집계한 비율입니다.</div></section>
+ <div class="meaning-connector" aria-hidden="true">›</div>
+ <section class="meaning-stage"><div class="meaning-stage-head"><span class="meaning-stage-num">03</span> THEME</div><h3>작품의 주제</h3><div class="meaning-theme">${esc(p[6])}</div><div class="meaning-note">지배 정서와 작품 해석을 함께 읽어 도출한 주제 요약입니다.</div></section>
+ </div>`;
+const allHits=r.ls.flatMap(l=>l.hits),freq=new Map();allHits.forEach(h=>freq.set(h.w,(freq.get(h.w)||0)+1));
+const topWord=[...freq.entries()].sort((a,b)=>b[1]-a[1])[0];
+const peakLine=[...r.ls].sort((a,b)=>b.hits.length-a.hits.length)[0];
+const matchedLines=r.ls.filter(l=>l.hits.length>0).length;
+$('insightSummary').innerHTML=`<div class="insight-item"><div class="insight-label">가장 자주 감지된 시어</div><div class="insight-value">${topWord?esc(topWord[0]):'없음'}</div><div class="insight-detail">${topWord?`${topWord[1]}회 일치`:'사전 일치 없음'}</div></div><div class="insight-item"><div class="insight-label">감정 시어가 집중된 행</div><div class="insight-value">${peakLine&&peakLine.hits.length?`${peakLine.n}행`:'없음'}</div><div class="insight-detail">${peakLine&&peakLine.hits.length?`${peakLine.hits.length}개 표현 감지`:'감지된 표현 없음'}</div></div><div class="insight-item"><div class="insight-label">감정 시어가 나타난 행</div><div class="insight-value">${matchedLines} / ${r.ls.length}</div><div class="insight-detail">전체 행 중 감지된 행 수</div></div>`;
+let rec=P.map((q,i)=>({i,s:cos(r.vec,R[i].vec)})).filter(x=>x.i!==cur).sort((a,b)=>b.s-a.s).slice(0,3);
+$('recs').innerHTML=rec.map(x=>{const shared=E.map((e,j)=>({e,j,v:r.vec[j]*R[x.i].vec[j]})).sort((a,b)=>b.v-a.v).filter(v=>v.v>0).slice(0,2).map(v=>v.e[0]).join(' · ');return `<button data-i="${x.i}"><span><span class="rec-title">${esc(P[x.i][0])}</span><span class="rec-author">${esc(P[x.i][1])}</span></span><span class="rec-score">유사도 ${Math.round(x.s*100)}%</span><span class="rec-reason">공통 정서: ${shared||'감정 구성 비교'} · ${esc(P[x.i][6])}</span></button>`}).join('');$('recs').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render()});let rec1=rec[0],other=rec1?R[rec1.i].vec:null;let cx=180,cy=155,rad=100,angles=E.map((_,i)=>-Math.PI/2+i*2*Math.PI/E.length),pt=(a,k)=>[cx+Math.cos(a)*rad*k,cy+Math.sin(a)*rad*k],poly=vals=>vals.map((v,i)=>pt(angles[i],v).join(',')).join(' ');let rings=[.25,.5,.75,1].map(k=>`<polygon points="${poly(E.map(()=>k))}" fill="none" stroke="#dce2eb" stroke-width="1"/><text x="${cx+5}" y="${cy-rad*k+3}" class="sub">${Math.round(k*100)}%</text>`).join(''),axes=angles.map(a=>{let [x,y]=pt(a,1);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#dce2eb"/>`}).join(''),labels=E.map((e,i)=>{let [x,y]=pt(angles[i],1.22);return `<text x="${x}" y="${y}" text-anchor="${x<cx-10?'end':x>cx+10?'start':'middle'}" dominant-baseline="middle">${esc(e[0])}</text>`}).join(''),mainPts=poly(wvec),otherPts=other?poly(other):'';let legend=`<span style="color:#4776b8">● ${esc(p[0])}</span>${rec1?`　<span style="color:#d69b25">● 추천 1위: ${esc(P[rec1.i][0])}</span>`:''}`;$('radar').innerHTML=`<svg class="viz" viewBox="0 0 360 330" role="img" aria-label="선택 작품과 추천 작품의 8개 감정 비율 레이더 차트">${rings}${axes}${other?`<polygon points="${otherPts}" fill="#d69b25" fill-opacity=".08" stroke="#d69b25" stroke-width="2" stroke-dasharray="5 4"/>`:''}<polygon points="${mainPts}" fill="#4776b8" fill-opacity=".16" stroke="#4776b8" stroke-width="2.5"/>${labels}</svg>`;$('radarLegend').innerHTML=legend;// 행별 감정 흐름 차트: 행 번호를 x축, 감지 시어 수를 y축으로 표시
+let chartW=Math.max(620,r.ls.length*24),chartH=150,baseY=112,maxHits=Math.max(1,...r.ls.map(l=>l.hits.length)),barW=Math.max(4,Math.min(16,chartW/Math.max(1,r.ls.length)*.62)),gap=chartW/Math.max(1,r.ls.length);
+let lineBars=r.ls.map((l,i)=>{let h=(l.hits.length/maxHits)*82,x=i*gap+(gap-barW)/2,y=baseY-h;let tip=`${l.n}행 · 감지 ${l.hits.length}개\n${l.line}\n${l.hits.map(v=>v.w+'('+E[v.j][0]+')').join(', ')||'감지 시어 없음'}`;return `<g><title>${esc(tip)}</title><rect x="${x}" y="${y}" width="${barW}" height="${Math.max(1,h)}" rx="3" fill="#6f91c7" opacity="${l.hits.length?'.9':'.18'}"/><text x="${x+barW/2}" y="130" text-anchor="middle" font-size="9" fill="#718097">${l.n}</text></g>`}).join('');
+$('lineFlow').innerHTML=`<svg class="viz" viewBox="0 0 ${chartW} ${chartH}" role="img" aria-label="행별 감지 시어 수 막대 차트"><line x1="0" y1="${baseY}" x2="${chartW}" y2="${baseY}" stroke="#dce3ed"/>${lineBars}<text x="4" y="12" class="sub">감지 시어 수 (최대 ${maxHits})</text></svg>`;
+// PCA 기반 감성 지도: 중심화한 감정 벡터의 공분산에서 상위 두 고유축을 구합니다.
+function pca2(vectors){const n=vectors.length,d=E.length,mean=E.map((_,j)=>vectors.reduce((s,v)=>s+v[j],0)/n),X=vectors.map(v=>v.map((x,j)=>x-mean[j]));let C=Array.from({length:d},(_,i)=>Array.from({length:d},(_,j)=>X.reduce((s,v)=>s+v[i]*v[j],0)/Math.max(1,n-1)));let V=Array.from({length:d},(_,i)=>Array.from({length:d},(_,j)=>i===j?1:0));for(let it=0;it<d*d*12;it++){let p=0,q=1,m=0;for(let i=0;i<d;i++)for(let j=i+1;j<d;j++)if(Math.abs(C[i][j])>m){m=Math.abs(C[i][j]);p=i;q=j;}if(m<1e-10)break;let phi=.5*Math.atan2(2*C[p][q],C[q][q]-C[p][p]),c=Math.cos(phi),ss=Math.sin(phi);for(let k=0;k<d;k++){let a=C[k][p],b=C[k][q];C[k][p]=c*a-ss*b;C[k][q]=ss*a+c*b;}for(let k=0;k<d;k++){let a=C[p][k],b=C[q][k];C[p][k]=c*a-ss*b;C[q][k]=ss*a+c*b;}for(let k=0;k<d;k++){let a=V[k][p],b=V[k][q];V[k][p]=c*a-ss*b;V[k][q]=ss*a+c*b;}}let order=Array.from({length:d},(_,i)=>i).sort((a,b)=>C[b][b]-C[a][a]),eig=order.slice(0,2).map(i=>Math.max(0,C[i][i])),axes=order.slice(0,2).map(i=>V.map(row=>row[i]));return{coords:X.map(v=>axes.map(a=>v.reduce((s,x,j)=>s+x*a[j],0))),axes,eig};}
+const pc=pca2(R.map(x=>x.vec)),xs=pc.coords.map(v=>v[0]),ys=pc.coords.map(v=>v[1]),xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys),sx=x=>72+(x-xmin)/(xmax-xmin||1)*500,sy=y=>300-(y-ymin)/(ymax-ymin||1)*245;
+const rawPts=pc.coords.map((v,i)=>({i,x:sx(v[0]),y:sy(v[1])}));
+// 가까운 점의 번호가 겹치지 않도록 표시 위치만 서로 밀어냅니다. PCA 좌표 자체는 유지합니다.
+const shown=rawPts.map(p=>({...p,dx:p.x,dy:p.y}));
+for(let pass=0;pass<90;pass++){
+  let moved=false;
+  for(let i=0;i<shown.length;i++)for(let j=i+1;j<shown.length;j++){
+    let a=shown[i],b=shown[j],dx=b.dx-a.dx,dy=b.dy-a.dy,dist=Math.hypot(dx,dy)||.01,min=30;
+    if(dist<min){let push=(min-dist)/2,ux=dx/dist,uy=dy/dist;a.dx-=ux*push;a.dy-=uy*push;b.dx+=ux*push;b.dy+=uy*push;moved=true;}
+  }
+  shown.forEach(q=>{q.dx=Math.max(58,Math.min(590,q.dx));q.dy=Math.max(45,Math.min(330,q.dy));});
+  if(!moved)break;
+}
+const pcDots=shown.map((q,i)=>{const color=E[R[i].vec.indexOf(Math.max(...R[i].vec))][1];return `<g data-map-i="${i}" tabindex="0" role="button" aria-label="${esc(P[i][0])} 선택" style="cursor:pointer"><title>${esc(P[i][0])} · ${esc(P[i][1])}</title><line x1="${q.x}" y1="${q.y}" x2="${q.dx}" y2="${q.dy}" stroke="#9aa8bd" stroke-width="1.5" opacity=".8"/><circle cx="${q.dx}" cy="${q.dy}" r="13" fill="${color}" stroke="#fff" stroke-width="2.5"/><text x="${q.dx}" y="${q.dy+4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" style="fill:#fff">${i+1}</text></g>`}).join('');
+const totalEig=pc.eig.reduce((a,b)=>a+b,0)||1,pc1=Math.round(pc.eig[0]/totalEig*100),pc2=Math.round(pc.eig[1]/totalEig*100);
+$('map').innerHTML=`<svg class="viz map-svg" viewBox="0 0 650 380" role="img" aria-label="작품 번호로 표시한 감성 지도"><line x1="48" y1="300" x2="620" y2="300" stroke="#cfd8e5"/><line x1="48" y1="42" x2="48" y2="300" stroke="#cfd8e5"/><text x="335" y="352" text-anchor="middle" class="sub">PC1 (${pc1}%)</text><text x="14" y="170" transform="rotate(-90 14 170)" text-anchor="middle" class="sub">PC2 (${pc2}%)</text>${pcDots}</svg><div class="map-key" aria-label="감성 지도 작품 번호">${P.map((q,i)=>`<button type="button" data-map-i="${i}" class="${i===cur?'selected':''}"><span class="map-num" style="background:${E[R[i].vec.indexOf(Math.max(...R[i].vec))][1]}">${i+1}</span><span>${esc(q[0])}</span><small>${esc(q[1])}</small></button>`).join('')}</div>`;
+$('mapNote').textContent=`PC1·PC2 설명력 합계 ${pc1+pc2}%. 번호는 아래 작품 목록과 연결됩니다. 점은 가까운 번호끼리 겹치지 않도록 표시 위치만 조정했으며, 연결선은 원래 PCA 좌표를 가리킵니다. PCA 축 자체에 문학적 의미를 부여하지 않습니다.`;
+$('map').querySelectorAll('[data-map-i]').forEach(el=>{el.onclick=()=>{cur=+el.dataset.mapI;render()};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cur=+el.dataset.mapI;render()}}});
+$('heat').innerHTML='<table><tr><th>작품</th>'+E.map(e=>`<th>${e[0]}</th>`).join('')+'</tr>'+P.map((p,i)=>`<tr><th>${esc(p[0])}</th>${R[i].vec.map((v,j)=>`<td data-heat-i="${i}" title="${esc(p[0])} · ${E[j][0]} ${Math.round(v*100)}%" style="background:color-mix(in srgb,${E[j][1]} ${Math.round(v*78)}%,#fff)">${Math.round(v*100)}%</td>`).join('')}</tr>`).join('')+'</table>';$('heat').querySelectorAll('[data-heat-i]').forEach(td=>td.onclick=()=>{cur=+td.dataset.heatI;render()});$('metricHits').textContent=r.total;
+const termCounts=new Map();r.ls.flatMap(l=>l.hits).forEach(h=>{const k=h.j+'|'+h.w;const old=termCounts.get(k)||{word:h.w,emotion:h.j,count:0};old.count++;termCounts.set(k,old);});
+const termRows=[...termCounts.values()].sort((a,b)=>b.count-a.count||a.word.localeCompare(b.word,'ko'));
+$('metricUnique').textContent=termRows.length;
+$('metricLines').textContent=`${r.ls.filter(l=>l.hits.length).length} / ${r.ls.length}`;
+$('wordStats').innerHTML=termRows.length?`<h3>감지된 시어와 일치 횟수</h3><div class="word-table-wrap"><table class="word-table"><thead><tr><th>시어</th><th>감정 범주</th><th>일치 수</th></tr></thead><tbody>${termRows.map(t=>`<tr><td>${esc(t.word)}</td><td><span class="tag" style="background:${E[t.emotion][1]}22;color:${E[t.emotion][1]}">${E[t.emotion][0]}</span></td><td><b>${t.count}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">감정 사전에 일치하는 시어가 없습니다.</p>';
+// Coverage is a transparent estimate: whitespace-delimited tokens containing any lexicon term.
+const lexicalTerms=E.flatMap(e=>e[3].filter(w=>w.length>=2));
+const tokens=p[4].split(/\s+/).map(t=>t.replace(/[.,!?;:()[\]{}"'“”‘’—\-…·]/g,'')).filter(Boolean);
+const matchedTokens=tokens.filter(t=>lexicalTerms.some(w=>t.includes(w))).length;
+const coverage=tokens.length?Math.round(matchedTokens/tokens.length*100):0;
+$('coverageNote').innerHTML=`<strong>사전 일치 범위(참고값): ${matchedTokens} / ${tokens.length}개 단어 토큰 · ${coverage}%</strong><br>공백 기준으로 나눈 단어 중 감정 사전 표현이 포함된 비율입니다. 조사·어미와 고어, 문맥상 의미를 완전히 판별하지 못하므로 정확도나 정답률을 뜻하지 않습니다.`;
+renderComparison();
+$('notice').textContent=r.total===0?'사전에 일치하는 시어가 없습니다. 사전 확장 또는 수동 검토가 필요합니다.':'사전 일치 횟수로 계산한 초안입니다. 고어·문맥·반어는 완전히 판별하지 못하므로 해석과 다른 사례를 검증해야 합니다.'}
+
+$('compareSelect').addEventListener('change',e=>{compareCur=+e.target.value;renderComparison()});$('weightControls').innerHTML=E.map((e,i)=>`<label class="weight-row"><span>${e[0]}</span><input type="range" min="0" max="2" step=".1" value="${weights[i]}" data-w="${i}"><b>${weights[i].toFixed(1)}</b></label>`).join('');$('weightControls').querySelectorAll('input').forEach(el=>el.oninput=()=>{weights[+el.dataset.w]=+el.value;el.nextElementSibling.textContent=weights[+el.dataset.w].toFixed(1);render()});$('analyzeCustom').onclick=()=>{let txt=$('customPoem').value.trim();if(!txt){alert('분석할 시 본문을 입력해 주세요.');return;}P.push(['내가 입력한 시','사용자 입력','-','-',txt,'','입력한 시의 감정 분석','시어 사전 일치 결과를 바탕으로 감정을 분석했습니다.']);R.push(analyze(txt));cur=P.length-1;render();};$('legend').innerHTML=E.map(e=>`<p class="muted"><span class="tag" style="background:${e[1]}22;color:${e[1]}">${e[0]}</span>${e[2]}<br>시어 ${e[3].length}개</p>`).join('');render();
+</script></body></html>
