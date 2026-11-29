@@ -335,7 +335,8 @@ function analyze(t){
 const R=P.map(p=>analyze(p[4]));let cur=0;let compareCur=1;let weights=E.map(()=>1);const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function cos(a,b){let d=a.reduce((s,x,i)=>s+x*b[i],0),aa=Math.sqrt(a.reduce((s,x)=>s+x*x,0)),bb=Math.sqrt(b.reduce((s,x)=>s+x*x,0));return aa&&bb?d/(aa*bb):0}
 function highlightPoem(text){
-  const terms=E.flatMap((e,j)=>e[3].map(w=>({w,j}))).sort((a,b)=>b.w.length-a.w.length||a.w.localeCompare(b.w,'ko'));
+  // 분석 함수와 동일하게 두 글자 이상인 시어만 본문에 강조 표시한다.
+  const terms=E.flatMap((e,j)=>e[3].filter(w=>w.length>=2).map(w=>({w,j}))).sort((a,b)=>b.w.length-a.w.length||a.w.localeCompare(b.w,'ko'));
   return text.split('\n').map(line=>{
     let out='',i=0;
     while(i<line.length){
